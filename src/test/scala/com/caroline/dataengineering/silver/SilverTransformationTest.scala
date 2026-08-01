@@ -11,7 +11,9 @@ class SilverTransformationTest extends AnyFunSuite with BeforeAndAfterAll {
   val spark = SparkConfig.createSparkSession("SilverTransformationTest")
 
   override def afterAll(): Unit = {
-    spark.stop()
+    // Do not stop the SparkContext here to prevent conflicts between test suites
+    // running in the same JVM. Spark will be automatically shut down when the Maven
+    // process completes.
   }
 
   test("value_cents should be converted to decimal amount") {
@@ -46,7 +48,7 @@ class SilverTransformationTest extends AnyFunSuite with BeforeAndAfterAll {
     import spark.implicits._
     import org.apache.spark.sql.functions._
 
-    val df = Seq(("02")).toDF("payment_type")
+    val df = Seq("02").toDF("payment_type")
 
     val result = df.withColumn("payment_description",
       when(col("payment_type") === "01", "debit")
@@ -62,7 +64,7 @@ class SilverTransformationTest extends AnyFunSuite with BeforeAndAfterAll {
     import spark.implicits._
     import org.apache.spark.sql.functions._
 
-    val df = Seq(("00")).toDF("status")
+    val df = Seq("00").toDF("status")
 
     val result = df.withColumn("status_description",
       when(col("status") === "00", "approved")
